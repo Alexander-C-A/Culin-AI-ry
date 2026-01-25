@@ -38,8 +38,8 @@ function Login({ onLogin }) {
         setError(data.error || "Credenciales incorrectas");
       }
     } catch (err) {
-      setError("❌ Error al conectar con el servidor");
       console.error(err);
+      setError("❌ Error al conectar con el servidor");
     }
   };
 
@@ -68,8 +68,8 @@ function Login({ onLogin }) {
         setError(data.error || "Error al registrarse");
       }
     } catch (err) {
-      setError("❌ Error al conectar con el servidor");
       console.error(err);
+      setError("❌ Error al conectar con el servidor");
     }
   };
 
