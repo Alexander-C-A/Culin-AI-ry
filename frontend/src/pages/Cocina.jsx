@@ -15,7 +15,7 @@ function Cocina({ onStart, onVolver }) {
     if (!pregunta.trim()) return;
     setCargando(true); setRespuesta("");
     try {
-      const res = await fetch("http://localhost:3000/api/chefs", {
+      const res = await fetch("/api/chefs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pregunta }),

@@ -4,7 +4,7 @@ function Login({ onLogin }) {
   const [usuario, setUsuario] = useState("");
   const [contrasena, setContrasena] = useState("");
   const [modoRegistro, setModoRegistro] = useState(false);
-  const [error, setError] = useState(""); // ⭐ nuevo estado
+  const [error, setError] = useState("");
 
   useEffect(() => {
     document.body.style.margin = "0";
@@ -20,7 +20,7 @@ function Login({ onLogin }) {
     }
 
     try {
-      const res = await fetch("http://localhost:3000/api/login", {
+      const res = await fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ usuario, contrasena }),
@@ -47,7 +47,7 @@ function Login({ onLogin }) {
     }
 
     try {
-      const res = await fetch("http://localhost:3000/api/register", {
+      const res = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ usuario, contrasena }),
