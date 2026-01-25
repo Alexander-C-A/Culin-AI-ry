@@ -1,26 +1,33 @@
 export default async function handler(req, res) {
+  // 🌍 CORS
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
   if (req.method === "OPTIONS") return res.status(200).end();
-  if (req.method !== "POST")
+  if (req.method !== "POST") {
     return res.status(405).json({ error: "Método no permitido" });
+  }
 
   const { pregunta } = req.body;
-  if (!pregunta)
-    return res.status(400).json({ error: "Falta la pregunta" });
+
+  if (!pregunta || typeof pregunta !== "string") {
+    return res.status(400).json({ error: "Falta la pregunta o es inválida" });
+  }
 
   const API_KEY = process.env.GEMINI_API_KEY;
-  if (!API_KEY)
-    return res.status(500).json({ error: "Gemini no configurado" });
+  if (!API_KEY) {
+    return res.status(500).json({ error: "GEMINI_API_KEY no configurada" });
+  }
 
   try {
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash-latest:generateContent?key=${API_KEY}`,
+      `https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=${API_KEY}`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({
           contents: [
             {
@@ -30,6 +37,7 @@ export default async function handler(req, res) {
                   text: `
 Eres un chef profesional.
 Solo respondes preguntas sobre cocina.
+
 Responde SIEMPRE con el formato:
 
 Ingredientes:
@@ -50,19 +58,44 @@ Pregunta: ${pregunta}
       }
     );
 
-    const data = await response.json();
+    // 🔴 Error HTTP (401, 403, 404, 429, etc.)
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("❌ Error HTTP Gemini:", response.status, errorText);
 
-    if (!data.candidates?.length) {
-      console.error("Respuesta Gemini inválida:", data);
-      return res.status(500).json({ error: "Respuesta inválida de Gemini" });
+      return res.status(500).json({
+        error: "Error HTTP al consultar Gemini",
+        status: response.status,
+        detalle: errorText,
+      });
     }
 
-    return res.status(200).json({
-      respuesta: data.candidates[0].content.parts[0].text,
-    });
+    const data = await response.json();
+
+    // 🔴 Respuesta inesperada del modelo
+    if (
+      !data.candidates ||
+      !data.candidates.length ||
+      !data.candidates[0].content?.parts?.length
+    ) {
+      console.error("❌ Respuesta Gemini inválida:", data);
+
+      return res.status(500).json({
+        error: "Formato de respuesta inválido de Gemini",
+        detalle: data,
+      });
+    }
+
+    const texto = data.candidates[0].content.parts[0].text;
+
+    return res.status(200).json({ respuesta: texto });
 
   } catch (error) {
-    console.error("❌ ERROR GEMINI:", error);
-    return res.status(500).json({ error: "Error al consultar al chef IA" });
+    console.error("❌ ERROR GEMINI (catch):", error);
+
+    return res.status(500).json({
+      error: "Error inesperado al consultar al chef IA",
+      detalle: error.message,
+    });
   }
 }
