@@ -1,5 +1,3 @@
-# Node modules
-node_modules/
+.env 
 
-# Variables de entorno
-.env
+node_modules/
