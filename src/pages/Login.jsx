@@ -13,33 +13,6 @@ function Login({ onLogin }) {
     return () => { document.body.style.overflow = "auto"; };
   }, []);
 
-  const handleLoginClick = async () => {
-    if (!usuario || !contrasena) {
-      setError("⚠️ Ingresa usuario y contraseña");
-      return;
-    }
-
-    try {
-      const res = await fetch("/api/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ usuario, contrasena }),
-      });
-
-      const data = await res.json();
-
-      if (res.ok) {
-        setError("");
-        onLogin();
-      } else {
-        setError(data.error || "Usuario o contraseña incorrectos");
-      }
-    } catch (err) {
-      setError("❌ Error al conectar con el servidor");
-      console.error(err);
-    }
-  };
-
   const handleRegistroClick = async () => {
     if (!usuario || !contrasena) {
       setError("⚠️ Completa todos los campos");

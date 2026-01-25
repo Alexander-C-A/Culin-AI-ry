@@ -1,4 +1,3 @@
-import "dotenv/config"; // << Esto carga .env
 import pkg from "pg";
 const { Pool } = pkg;
 
@@ -12,15 +11,24 @@ const pool = new Pool({
 });
 
 export default async function handler(req, res) {
+  // CORS
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
-  if (req.method === "OPTIONS") return res.status(200).end();
-  if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido" });
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
+  }
+
+  if (req.method !== "POST") {
+    return res.status(405).json({ error: "Método no permitido" });
+  }
 
   const { usuario, contrasena } = req.body;
-  if (!usuario || !contrasena) return res.status(400).json({ error: "Faltan datos" });
+
+  if (!usuario || !contrasena) {
+    return res.status(400).json({ error: "Faltan datos" });
+  }
 
   try {
     const result = await pool.query(
@@ -28,13 +36,16 @@ export default async function handler(req, res) {
       [usuario, contrasena]
     );
 
-    if (result.rows.length > 0) {
-      res.status(200).json({ success: true, usuario: result.rows[0] });
-    } else {
-      res.status(401).json({ error: "Usuario o contraseña incorrectos" });
+    if (result.rows.length === 0) {
+      return res.status(401).json({ error: "Usuario o contraseña incorrectos" });
     }
-  } catch (err) {
-    console.error("Error en /api/login:", err);
-    res.status(500).json({ error: "Error en la base de datos" });
+
+    return res.status(200).json({
+      success: true,
+      usuario: result.rows[0],
+    });
+  } catch (error) {
+    console.error("❌ Error en /api/login:", error);
+    return res.status(500).json({ error: "Error en la base de datos" });
   }
 }
