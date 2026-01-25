@@ -1,33 +1,34 @@
-import pkg from "pg";
-const { Pool } = pkg;
+import { createClient } from "@supabase/supabase-js";
 
-const pool = new Pool({
-  host: process.env.DB_HOST,
-  port: Number(process.env.DB_PORT),
-  user: process.env.DB_USER,
-  password: process.env.DB_PASS,
-  database: process.env.DB_NAME,
-  ssl: { rejectUnauthorized: true },
-});
+const supabase = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_ANON_KEY
+);
 
 export default async function handler(req, res) {
-  if (req.method !== "POST")
-    return res.status(405).json({ error: "Método no permitido" });
+  // CORS
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") return res.status(200).end();
+  if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido" });
 
   const { usuario, contrasena } = req.body;
-
-  if (!usuario || !contrasena)
-    return res.status(400).json({ error: "Datos incompletos" });
+  if (!usuario || !contrasena) return res.status(400).json({ error: "Faltan datos" });
 
   try {
-    await pool.query(
-      "INSERT INTO usuarios(usuario, contrasena) VALUES($1,$2)",
-      [usuario, contrasena]
-    );
+    const { data, error } = await supabase
+      .from("usuarios")
+      .insert([{ usuario, contrasena }])
+      .select()
+      .single();
 
-    res.status(201).json({ success: true });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Error al registrar" });
+    if (error) return res.status(400).json({ error: error.message });
+
+    return res.status(201).json({ success: true, usuario: data });
+  } catch (err) {
+    console.error("❌ Error en /api/register:", err);
+    return res.status(500).json({ error: "Error interno del servidor" });
   }
 }

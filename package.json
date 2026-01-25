@@ -8,11 +8,11 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-
+    "@supabase/supabase-js": "^2.91.1",
+    "node-fetch": "^3.3.2",
     "pg": "^8.11.3",
-    "node-fetch": "^3.3.2"
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.0.0",
