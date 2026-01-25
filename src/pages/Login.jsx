@@ -10,9 +10,40 @@ function Login({ onLogin }) {
     document.body.style.margin = "0";
     document.body.style.padding = "0";
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = "auto"; };
+    return () => {
+      document.body.style.overflow = "auto";
+    };
   }, []);
 
+  // 🔐 LOGIN
+  const handleLoginClick = async () => {
+    if (!usuario || !contrasena) {
+      setError("⚠️ Completa todos los campos");
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ usuario, contrasena }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        setError("");
+        onLogin(); // 👉 cambia a Home
+      } else {
+        setError(data.error || "Credenciales incorrectas");
+      }
+    } catch (err) {
+      setError("❌ Error al conectar con el servidor");
+      console.error(err);
+    }
+  };
+
+  // 📝 REGISTRO
   const handleRegistroClick = async () => {
     if (!usuario || !contrasena) {
       setError("⚠️ Completa todos los campos");
@@ -34,7 +65,7 @@ function Login({ onLogin }) {
         setUsuario("");
         setContrasena("");
       } else {
-        setError(data.error);
+        setError(data.error || "Error al registrarse");
       }
     } catch (err) {
       setError("❌ Error al conectar con el servidor");
@@ -45,8 +76,10 @@ function Login({ onLogin }) {
   return (
     <div style={styles.container}>
       <div style={styles.overlay}></div>
+
       <div style={styles.card}>
         <h1 style={styles.title}>👨‍🍳 Chef IA</h1>
+
         <p style={styles.subtitle}>
           {modoRegistro
             ? "Regístrate para acceder a tu cocina"
@@ -59,7 +92,7 @@ function Login({ onLogin }) {
           value={usuario}
           onChange={(e) => {
             setUsuario(e.target.value);
-            setError(""); // ⭐ limpia error al escribir
+            setError("");
           }}
         />
 
@@ -70,11 +103,10 @@ function Login({ onLogin }) {
           value={contrasena}
           onChange={(e) => {
             setContrasena(e.target.value);
-            setError(""); // ⭐ limpia error al escribir
+            setError("");
           }}
         />
 
-        {/* ⭐ mensaje de error debajo de los inputs */}
         {error && <p style={styles.error}>{error}</p>}
 
         {modoRegistro ? (
@@ -82,6 +114,7 @@ function Login({ onLogin }) {
             <button style={styles.button} onClick={handleRegistroClick}>
               📝 Registrarse
             </button>
+
             <p
               style={styles.link}
               onClick={() => {
@@ -97,6 +130,7 @@ function Login({ onLogin }) {
             <button style={styles.button} onClick={handleLoginClick}>
               🍲 Entrar a la cocina
             </button>
+
             <p
               style={styles.link}
               onClick={() => {
@@ -125,7 +159,6 @@ const styles = {
     backgroundSize: "cover",
     backgroundPosition: "center",
     position: "relative",
-    overflow: "hidden",
   },
   overlay: {
     position: "absolute",
@@ -141,8 +174,14 @@ const styles = {
     boxShadow: "0 15px 30px rgba(0,0,0,0.35)",
     textAlign: "center",
   },
-  title: { fontSize: "2rem", marginBottom: "0.3rem" },
-  subtitle: { marginBottom: "1.5rem", color: "#555" },
+  title: {
+    fontSize: "2rem",
+    marginBottom: "0.3rem",
+  },
+  subtitle: {
+    marginBottom: "1.5rem",
+    color: "#555",
+  },
   input: {
     width: "100%",
     padding: "0.75rem",
